@@ -1,3 +1,4 @@
+ HEAD
 # FoodExpress
 
 FoodExpress is a responsive food-ordering application built with React, Vite, Express, MongoDB, Nginx, Docker, and Docker Compose. The menu is seeded automatically on the first API startup when the foods collection is empty. Submitted orders are validated by the API, priced from current database records, and stored permanently in MongoDB.
@@ -114,3 +115,6 @@ npm run dev
 ```
 
 Vite's development proxy forwards `/api` requests to `http://localhost:3000`. The development site is typically available at [http://localhost:5173](http://localhost:5173).
+
+# FoodExpress-Docker-Compose
+ cdf43f8881aeb9c55b239972d4cab55f7e531ad7
