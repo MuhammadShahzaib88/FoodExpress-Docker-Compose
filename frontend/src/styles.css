@@ -280,3 +280,14 @@ h1, h2, h3, p { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Admin panel */
+.admin { width: min(1100px, calc(100% - 32px)); margin: 30px auto; }
+.admin-login { max-width: 360px; }
+.admin header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.admin input, .admin select { padding: 10px 12px; border: 1px solid #ddd3c6; border-radius: 10px; font: inherit; background: white; }
+.admin button { padding: 9px 15px; border: 0; border-radius: 10px; background: var(--orange); color: white; font-weight: 700; }
+.admin-login form, .admin-form { display: flex; flex-wrap: wrap; gap: 10px; }
+.admin-scroll { overflow-x: auto; }
+.admin table { width: 100%; border-collapse: collapse; background: white; font-size: 14px; }
+.admin th, .admin td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }

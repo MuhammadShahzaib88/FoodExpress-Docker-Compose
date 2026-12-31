@@ -3,6 +3,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const Food = require("./models/Food");
 const Order = require("./models/Order");
+const admin = require("./admin");
 const seedFoodsIfEmpty = require("./seedFoods");
 
 const app = express();
@@ -21,6 +22,8 @@ app.use(
   })
 );
 app.use(express.json({ limit: "32kb" }));
+
+app.use("/api/admin", admin.router);
 
 app.get("/api/health", (_req, res) => {
   const connected = mongoose.connection.readyState === 1;
@@ -114,7 +117,7 @@ app.post("/api/orders", async (req, res, next) => {
   }
 });
 
-app.get("/api/orders", async (_req, res, next) => {
+app.get("/api/orders", admin.requireAdmin, async (_req, res, next) => {
   try {
     const orders = await Order.find().sort({ createdAt: -1 }).lean();
     res.json(orders);
