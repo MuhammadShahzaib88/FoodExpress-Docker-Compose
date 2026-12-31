@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import Reviews from "./Reviews.jsx";
 
-const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "PKR" });
 const categories = ["All", "Burgers", "Pizza", "Bowls", "Pasta", "Vegetarian", "Mains", "Desserts"];
 
 async function request(path, options) {
