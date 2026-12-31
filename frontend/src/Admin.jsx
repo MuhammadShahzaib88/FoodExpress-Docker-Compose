@@ -1,9 +1,15 @@
+```jsx
 import { useCallback, useEffect, useState } from "react";
 import { stars } from "./Reviews.jsx";
 
 const categories = ["Burgers", "Pizza", "Bowls", "Pasta", "Vegetarian", "Mains", "Desserts"];
 const statuses = ["received", "preparing", "delivered", "cancelled"];
 const empty = { name: "", description: "", price: "", image: "", category: "Burgers" };
+
+const money = (amount) =>
+  `Rs. ${new Intl.NumberFormat("en-PK", {
+    maximumFractionDigits: 0
+  }).format(amount || 0)}`;
 
 export default function Admin() {
   const [token, setToken] = useState(sessionStorage.getItem("adminToken") || "");
@@ -36,7 +42,6 @@ export default function Admin() {
     } catch (error) { setMessage(error.message); }
   }, [api]);
 
-  // New orders appear by themselves
   useEffect(() => {
     if (!token) return;
     load();
@@ -87,63 +92,4 @@ export default function Admin() {
   return (
     <main className="admin">
       <header><h1>FoodExpress Admin</h1><span><a href="#home">Shop</a> <button onClick={logout}>Logout</button></span></header>
-      <p role="status">{message}</p>
-
-      <h2>Orders ({orders.length})</h2>
-      <div className="admin-scroll"><table>
-        <thead><tr><th>Time</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
-        <tbody>
-          {orders.map((order) => (
-            <tr key={order._id}>
-              <td>{new Date(order.createdAt).toLocaleString()}</td>
-              <td>{order.customer.name}<br />{order.customer.phone}<br />{order.customer.address}</td>
-              <td>{order.items.map((item) => <div key={item.foodId}>{item.quantity} × {item.name}</div>)}</td>
-              <td>${order.total.toFixed(2)}</td>
-              <td>
-                <select value={order.status} onChange={(e) => run(() => api(`/api/admin/orders/${order._id}`, "PATCH", { status: e.target.value }), "Status updated.")}>
-                  {statuses.map((s) => <option key={s}>{s}</option>)}
-                </select>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table></div>
-
-      <h2>{form._id ? "Edit product" : "Add product"}</h2>
-      <form onSubmit={save} className="admin-form">
-        {field("name", "Name")}
-        {field("description", "Description")}
-        {field("price", "Price (USD)", "number")}
-        {field("image", "Image link (https://...)", "url")}
-        <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-          {categories.map((c) => <option key={c}>{c}</option>)}
-        </select>
-        <button>Save</button>
-        {form._id && <button type="button" onClick={() => setForm(empty)}>Cancel</button>}
-      </form>
-
-      <h2>Products ({foods.length})</h2>
-      <div className="admin-scroll"><table><tbody>
-        {foods.map((food) => (
-          <tr key={food._id}>
-            <td>{food.name}</td><td>{food.category}</td><td>${food.price.toFixed(2)}</td>
-            <td>
-              <button onClick={() => { const { _id, name, description, price, image, category } = food; setForm({ _id, name, description, price, image, category }); }}>Edit</button>{" "}
-              <button onClick={() => window.confirm(`Delete ${food.name}?`) && run(() => api(`/api/admin/foods/${food._id}`, "DELETE"), "Product deleted.")}>Delete</button>
-            </td>
-          </tr>
-        ))}
-      </tbody></table></div>
-
-      <h2>Reviews ({reviews.length})</h2>
-      <div className="admin-scroll"><table><tbody>
-        {reviews.map((review) => (
-          <tr key={review._id}>
-            <td>{review.name}</td><td>{stars(review.rating)}</td><td>{review.comment}</td>
-            <td><button onClick={() => window.confirm("Delete this review?") && run(() => api(`/api/admin/reviews/${review._id}`, "DELETE"), "Review deleted.")}>Delete</button></td>
-          </tr>
-        ))}
-      </tbody></table></div>
-    </main>
-  );
-}
+      <p
