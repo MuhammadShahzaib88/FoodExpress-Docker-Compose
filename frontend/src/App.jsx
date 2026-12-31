@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import Reviews from "./Reviews.jsx";
 
-const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "PKR" });
+const money = (amount) => `Rs. ${new Intl.NumberFormat("en-PK", { maximumFractionDigits: 0 }).format(amount || 0)}`;
 const categories = ["All", "Burgers", "Pizza", "Bowls", "Pasta", "Vegetarian", "Mains", "Desserts"];
 
 async function request(path, options) {
@@ -50,7 +50,7 @@ function FoodCard({ food, onAdd }) {
       <div className="food-card-content">
         <div className="food-card-heading">
           <h3>{food.name}</h3>
-          <span className="food-price">{money.format(food.price)}</span>
+          <span className="food-price">{money(food.price)}</span>
         </div>
         <p className="food-description">{food.description}</p>
         <div className="food-card-footer">
@@ -266,12 +266,12 @@ function App() {
                   {cartItems.map(({ food, quantity }) => (
                     <div className="cart-line" key={food._id}>
                       <img src={food.image} alt="" />
-                      <div className="cart-line-info"><strong>{food.name}</strong><span>{money.format(food.price)}</span><div className="quantity-control"><button onClick={() => changeQuantity(food, -1)} aria-label={`Decrease ${food.name} quantity`}><Minus size={13} /></button><span>{quantity}</span><button onClick={() => changeQuantity(food, 1)} aria-label={`Increase ${food.name} quantity`}><Plus size={13} /></button></div></div>
-                      <strong className="cart-line-total">{money.format(food.price * quantity)}</strong>
+                      <div className="cart-line-info"><strong>{food.name}</strong><span>{money(food.price)}</span><div className="quantity-control"><button onClick={() => changeQuantity(food, -1)} aria-label={`Decrease ${food.name} quantity`}><Minus size={13} /></button><span>{quantity}</span><button onClick={() => changeQuantity(food, 1)} aria-label={`Increase ${food.name} quantity`}><Plus size={13} /></button></div></div>
+                      <strong className="cart-line-total">{money(food.price * quantity)}</strong>
                     </div>
                   ))}
                 </div>
-                <div className="cart-summary"><div><span>Subtotal</span><strong>{money.format(total)}</strong></div><div><span>Delivery</span><span className="free-delivery">Free</span><small>Delivery fees are waived for this demo order.</small></div><div className="cart-grand-total"><span>Total</span><strong>{money.format(total)}</strong></div><button className="primary-button checkout-button" onClick={() => { setCartOpen(false); setCheckoutOpen(true); }}>Continue to checkout <ArrowRight size={17} /></button></div>
+                <div className="cart-summary"><div><span>Subtotal</span><strong>{money(total)}</strong></div><div><span>Delivery</span><span className="free-delivery">Free</span><small>Delivery fees are waived for this demo order.</small></div><div className="cart-grand-total"><span>Total</span><strong>{money(total)}</strong></div><button className="primary-button checkout-button" onClick={() => { setCartOpen(false); setCheckoutOpen(true); }}>Continue to checkout <ArrowRight size={17} /></button></div>
               </>
             )}
           </aside>
@@ -288,7 +288,7 @@ function App() {
               <label>Phone number<input autoComplete="tel" type="tel" required minLength="7" maxLength="30" pattern="[+()0-9 .-]{7,30}" value={customer.phone} onChange={(event) => setCustomer({ ...customer, phone: event.target.value })} placeholder="e.g. (555) 123-4567" /></label>
               <label>Delivery address<textarea autoComplete="street-address" required maxLength="500" rows="3" value={customer.address} onChange={(event) => setCustomer({ ...customer, address: event.target.value })} placeholder="Street address, apartment, city" /></label>
               {submitError && <p className="form-error" role="alert">{submitError}</p>}
-              <div className="checkout-total"><span>Order total</span><strong>{money.format(total)}</strong></div>
+              <div className="checkout-total"><span>Order total</span><strong>{money(total)}</strong></div>
               <button className="primary-button checkout-button" disabled={submitting || cartItems.length === 0}>{submitting ? "Placing your order…" : <>Place my order <ArrowRight size={17} /></>}</button>
               <p className="secure-note"><Check size={14} /> Your order is confirmed as soon as it's placed.</p>
             </form>
@@ -306,7 +306,7 @@ function App() {
             <p>Thanks, {confirmation.customer.name}! The kitchen is getting started. We'll bring your order to:</p>
             <div className="confirmation-address">{confirmation.customer.address}</div>
             <div className="confirmation-reference"><span>Order reference</span><strong>#{confirmation.id.slice(-8).toUpperCase()}</strong></div>
-            <div className="confirmation-reference"><span>Order total</span><strong>{money.format(confirmation.total)}</strong></div>
+            <div className="confirmation-reference"><span>Order total</span><strong>{money(confirmation.total)}</strong></div>
             <button className="primary-button checkout-button" onClick={() => setConfirmation(null)}>Back to the good stuff <ArrowRight size={17} /></button>
           </section>
         </div>
