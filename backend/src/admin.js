@@ -10,8 +10,12 @@ if (!password || password.length < 8) {
   throw new Error("ADMIN_PASSWORD (8+ characters) must be configured.");
 }
 
-// Signed token, valid for 8 hours. A restart logs the admin out.
-const secret = crypto.randomBytes(32);
+// Signed token, valid for 8 hours. Keep the secret stable across restarts and tasks.
+const secretValue = process.env.ADMIN_TOKEN_SECRET;
+if (!secretValue || secretValue.length < 32) {
+  throw new Error("ADMIN_TOKEN_SECRET (at least 32 characters) must be configured.");
+}
+const secret = Buffer.from(secretValue, "utf8");
 const sign = (value) => crypto.createHmac("sha256", secret).update(value).digest("hex");
 const hash = (value) => crypto.createHash("sha256").update(value).digest();
 
