@@ -149,6 +149,7 @@ function App() {
             <a className="nav-link" href="#menu">Menu</a>
             <a className="nav-link" href="#about">About</a>
             <a className="nav-link" href="#contact">Contact</a>
+            <a className="nav-link" href="#admin">Admin</a>
           </div>
           <button className="cart-button" onClick={() => setCartOpen(true)} aria-label={`Open cart, ${itemCount} items`}>
             <ShoppingBag size={18} />
