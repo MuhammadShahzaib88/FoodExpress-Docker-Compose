@@ -3,6 +3,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const Food = require("./models/Food");
 const Order = require("./models/Order");
+const Review = require("./models/Review");
 
 const password = process.env.ADMIN_PASSWORD;
 if (!password || password.length < 8) {
@@ -70,6 +71,13 @@ router.patch("/orders/:id", async (req, res, next) => {
     const order = await Order.findByIdAndUpdate(req.params.id, { status: req.body?.status }, { returnDocument: "after", runValidators: true });
     if (!order) return res.status(404).json({ error: "Order not found." });
     res.json(order);
+  } catch (error) { next(error); }
+});
+
+router.delete("/reviews/:id", async (req, res, next) => {
+  try {
+    await Review.findByIdAndDelete(req.params.id);
+    res.json({ ok: true });
   } catch (error) { next(error); }
 });
 

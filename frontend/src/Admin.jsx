@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { stars } from "./Reviews.jsx";
 
 const categories = ["Burgers", "Pizza", "Bowls", "Pasta", "Vegetarian", "Mains", "Desserts"];
 const statuses = ["received", "preparing", "delivered", "cancelled"];
@@ -10,6 +11,7 @@ export default function Admin() {
   const [orders, setOrders] = useState([]);
   const [foods, setFoods] = useState([]);
   const [form, setForm] = useState(empty);
+  const [reviews, setReviews] = useState([]);
   const [message, setMessage] = useState("");
 
   const logout = () => { sessionStorage.removeItem("adminToken"); setToken(""); };
@@ -30,6 +32,7 @@ export default function Admin() {
     try {
       setOrders(await api("/api/orders"));
       setFoods(await api("/api/foods"));
+      setReviews(await api("/api/reviews"));
     } catch (error) { setMessage(error.message); }
   }, [api]);
 
@@ -128,6 +131,16 @@ export default function Admin() {
               <button onClick={() => { const { _id, name, description, price, image, category } = food; setForm({ _id, name, description, price, image, category }); }}>Edit</button>{" "}
               <button onClick={() => window.confirm(`Delete ${food.name}?`) && run(() => api(`/api/admin/foods/${food._id}`, "DELETE"), "Product deleted.")}>Delete</button>
             </td>
+          </tr>
+        ))}
+      </tbody></table></div>
+
+      <h2>Reviews ({reviews.length})</h2>
+      <div className="admin-scroll"><table><tbody>
+        {reviews.map((review) => (
+          <tr key={review._id}>
+            <td>{review.name}</td><td>{stars(review.rating)}</td><td>{review.comment}</td>
+            <td><button onClick={() => window.confirm("Delete this review?") && run(() => api(`/api/admin/reviews/${review._id}`, "DELETE"), "Review deleted.")}>Delete</button></td>
           </tr>
         ))}
       </tbody></table></div>

@@ -14,6 +14,7 @@ import {
   Star,
   X
 } from "lucide-react";
+import Reviews from "./Reviews.jsx";
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const categories = ["All", "Burgers", "Pizza", "Bowls", "Pasta", "Vegetarian", "Mains", "Desserts"];
@@ -148,6 +149,7 @@ function App() {
             <a className="nav-link active" href="#home">Home</a>
             <a className="nav-link" href="#menu">Menu</a>
             <a className="nav-link" href="#about">About</a>
+            <a className="nav-link" href="#reviews">Reviews</a>
             <a className="nav-link" href="#contact">Contact</a>
             <a className="nav-link" href="#admin">Admin</a>
           </div>
@@ -234,6 +236,8 @@ function App() {
             </div>
           </div>
         </section>
+
+        <Reviews />
 
         <section className="closing-cta page-shell" id="contact">
           <div><span className="eyebrow">YOUR NEXT GREAT MEAL IS WAITING</span><h2>Come hungry.<br /><span>Leave happy.</span></h2></div>

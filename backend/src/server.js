@@ -3,6 +3,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const Food = require("./models/Food");
 const Order = require("./models/Order");
+const Review = require("./models/Review");
 const admin = require("./admin");
 const seedFoodsIfEmpty = require("./seedFoods");
 
@@ -37,6 +38,36 @@ app.get("/api/foods", async (_req, res, next) => {
   try {
     const foods = await Food.find().sort({ featured: -1, name: 1 }).lean();
     res.json(foods);
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.get("/api/reviews", async (_req, res, next) => {
+  try {
+    res.json(await Review.find().sort({ createdAt: -1 }).limit(30).lean());
+  } catch (error) {
+    next(error);
+  }
+});
+
+// At most 10 new reviews per minute, to slow down spam
+let recentReviews = [];
+
+app.post("/api/reviews", async (req, res, next) => {
+  try {
+    recentReviews = recentReviews.filter((time) => time > Date.now() - 60000);
+    if (recentReviews.length >= 10) {
+      return res.status(429).json({ error: "Too many reviews. Please try again in a minute." });
+    }
+    const { name, rating, comment } = req.body ?? {};
+    if (typeof name !== "string" || !name.trim() || name.length > 60 ||
+        typeof comment !== "string" || !comment.trim() || comment.length > 500 ||
+        !Number.isInteger(rating) || rating < 1 || rating > 5) {
+      return res.status(400).json({ error: "Enter your name, a rating from 1 to 5 and a short comment." });
+    }
+    recentReviews.push(Date.now());
+    res.status(201).json(await Review.create({ name, rating, comment }));
   } catch (error) {
     next(error);
   }
