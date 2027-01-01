@@ -1,4 +1,5 @@
-name: FoodExpress CI
+
+name: FoodExpress CI/CD
 
 on:
   push:
@@ -6,11 +7,14 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
   frontend-build:
     name: Frontend Build
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -33,7 +37,6 @@ jobs:
   backend-check:
     name: Backend Check
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -54,16 +57,38 @@ jobs:
         working-directory: backend
 
   docker-build:
-    name: Docker Image Build
+    name: Build and Push to ECR
     runs-on: ubuntu-latest
     needs: [frontend-build, backend-check]
+    if: github.event_name == 'push'
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Build Backend Image
-        run: docker build -t foodexpress-backend ./backend
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::959479862113:role/FoodExpressGitHubActionsRole
+          aws-region: ap-southeast-2
 
-      - name: Build Frontend Image
-        run: docker build -t foodexpress-frontend ./frontend
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and Push Backend
+        env:
+          REGISTRY: 959479862113.dkr.ecr.ap-southeast-2.amazonaws.com
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t $REGISTRY/foodexpress-api:latest -t $REGISTRY/foodexpress-api:$IMAGE_TAG ./backend
+          docker push $REGISTRY/foodexpress-api:latest
+          docker push $REGISTRY/foodexpress-api:$IMAGE_TAG
+
+      - name: Build and Push Frontend
+        env:
+          REGISTRY: 959479862113.dkr.ecr.ap-southeast-2.amazonaws.com
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t $REGISTRY/foodexpress-web:latest -t $REGISTRY/foodexpress-web:$IMAGE_TAG ./frontend
+          docker push $REGISTRY/foodexpress-web:latest
+          docker push $REGISTRY/foodexpress-web:$IMAGE_TAG
