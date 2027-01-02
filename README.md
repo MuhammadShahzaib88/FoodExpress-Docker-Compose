@@ -126,3 +126,5 @@ Vite's development proxy forwards `/api` requests to `http://localhost:3000`. Th
 ![Menu](docs/menu_reviews.png)
 
 ![Admin](docs/admin.png)
+
+![Home](docs/home.png)
