@@ -118,3 +118,11 @@ Vite's development proxy forwards `/api` requests to `http://localhost:3000`. Th
 
 # FoodExpress-Docker-Compose
  cdf43f8881aeb9c55b239972d4cab55f7e531ad7
+
+## AWS Deployment
+
+![Architecture](docs/architecture.png)
+
+![Menu](docs/menu_reviews.png)
+
+![Admin](docs/admin.png)
